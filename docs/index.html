@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Awesome-OS UI Catalog — ide-feega</title>
+  <style>
+    :root { --bg:#0b0e14; --panel:#111622; --card:#161d2e; --border:#243047; --fg:#e6edf6; --muted:#8b9bb5; --accent:#38bdf8; --ok:#22c55e; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font: 14px/1.5 system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--fg); min-height: 100vh; display: flex; flex-direction: column; }
+    header { padding: 14px 20px; border-bottom: 1px solid var(--border); background: var(--panel); display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    header h1 { font-size: 16px; font-weight: 700; letter-spacing: .02em; }
+    header .meta { font: 12px ui-monospace, monospace; color: var(--muted); }
+    .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font: 11px ui-monospace, monospace; background: rgba(34,197,94,.14); color: var(--ok); border: 1px solid rgba(34,197,94,.35); }
+    main { flex: 1; display: grid; grid-template-columns: 270px 1fr 300px; min-height: 0; }
+    @media (max-width: 960px) { main { grid-template-columns: 1fr; } }
+    aside { background: var(--panel); border-right: 1px solid var(--border); padding: 16px; overflow: auto; }
+    aside.right { border-right: 0; border-left: 1px solid var(--border); }
+    h2 { font: 600 11px ui-monospace, monospace; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-bottom: 10px; }
+    .pkg { padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; background: var(--card); margin-bottom: 8px; }
+    .pkg strong { font: 600 12px ui-monospace, monospace; color: var(--accent); display: block; }
+    .pkg span { font-size: 12px; color: var(--muted); }
+    .canvas-wrap { padding: 28px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; background: radial-gradient(circle at 50% 30%, #141c2e, #0b0e14 70%); }
+    .device-bar { display: flex; gap: 6px; }
+    .device-bar button, .btn { background: var(--card); color: var(--fg); border: 1px solid var(--border); padding: 5px 11px; border-radius: 6px; cursor: pointer; font: 12px ui-monospace, monospace; }
+    .device-bar button.active { border-color: var(--accent); color: var(--accent); }
+    .stage { width: 100%; max-width: 720px; border: 1px solid var(--border); border-radius: 12px; padding: 24px; background: #0f1522; transition: max-width .2s ease; }
+    .editable { cursor: pointer; outline: 1px dashed transparent; outline-offset: 2px; transition: outline-color .12s; }
+    .editable:hover { outline-color: rgba(56,189,248,.5); }
+    .editable.selected { outline: 2px solid var(--accent); }
+    .field { margin-bottom: 12px; }
+    .field label { display: flex; justify-content: space-between; font: 11px ui-monospace, monospace; color: var(--muted); margin-bottom: 4px; }
+    .field input[type="range"], .field input[type="text"], .field input[type="color"] { width: 100%; }
+    .field input[type="text"] { background: var(--bg); color: var(--fg); border: 1px solid var(--border); padding: 6px 8px; border-radius: 5px; font: 12px ui-monospace, monospace; }
+    pre { background: #070a10; border: 1px solid var(--border); border-radius: 6px; padding: 10px; font: 11px/1.5 ui-monospace, monospace; color: #93c5fd; overflow: auto; max-height: 220px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>awesome-os / user-interfaces <span style="color:var(--accent)">// ide-feega</span></h1>
+      <div class="meta">Frontend-only hardfork of andreabuttarelli/feega (Apache-2.0) · zero SaaS / telemetry / DB bloat</div>
+    </div>
+    <span class="pill">Static · StoragePort-Ready</span>
+  </header>
+  <main>
+    <aside>
+      <h2>Core Packages Included</h2>
+      <div class="pkg"><strong>packages/properties-panel</strong><span>11 files · 27.2 KB · Visual CSS/layout inspector</span></div>
+      <div class="pkg"><strong>packages/live-edit</strong><span>179 files · 824.3 KB · Live DOM editing</span></div>
+      <div class="pkg"><strong>packages/source-map</strong><span>232 files · 1.3 MB · Element → source file map</span></div>
+      <div class="pkg"><strong>packages/desktop-ui</strong><span>6 files · 26.8 KB · Shell UI primitives</span></div>
+      <div class="pkg"><strong>packages/boards</strong><span>24 files · 133 KB · Multi-device canvas frames</span></div>
+      <div class="pkg"><strong>packages/cms-ui</strong><span>24 files · 130.8 KB · Inline content bar</span></div>
+      <div class="meta" style="margin-top:12px;">
+        <code>473/476</code> package files carry zero SaaS imports.
+        Click any element in the preview to edit and emit a live CSS diff.
+      </div>
+    </aside>
+    <section class="canvas-wrap">
+      <div class="device-bar">
+        <button class="active" data-w="720px">Desktop</button>
+        <button data-w="480px">Tablet</button>
+        <button data-w="340px">Phone</button>
+      </div>
+      <div id="stage" class="stage">
+        <div id="el-card" class="editable selected" style="background:#161d2e;border:1px solid #243047;border-radius:12px;padding:20px;">
+          <div id="el-title" class="editable" style="font-size:22px;font-weight:700;color:#e6edf6;margin-bottom:8px;">Osmium Surface Card</div>
+          <p id="el-body" class="editable" style="font-size:14px;color:#8b9bb5;margin-bottom:14px;">Click any element to tweak spacing, radius, color, and typography — zero backend, pure CSS diff output.</p>
+          <button id="el-cta" class="editable btn" style="background:#38bdf8;color:#0b0e14;border:none;border-radius:8px;padding:8px 16px;font-weight:700;">Launch Capability</button>
+        </div>
+      </div>
+    </section>
+    <aside class="right">
+      <h2>Inspector — <span id="sel-id" style="color:var(--accent)">#el-card</span></h2>
+      <div class="field"><label>Padding <span id="v-pad">20px</span></label><input id="i-pad" type="range" min="0" max="48" value="20" /></div>
+      <div class="field"><label>Radius <span id="v-rad">12px</span></label><input id="i-rad" type="range" min="0" max="32" value="12" /></div>
+      <div class="field"><label>Background</label><input id="i-bg" type="color" value="#161d2e" /></div>
+      <div class="field"><label>Text Color</label><input id="i-fg" type="color" value="#e6edf6" /></div>
+      <div class="field"><label>Text Content</label><input id="i-txt" type="text" placeholder="Select a text element..." /></div>
+      <h2 style="margin-top:16px;">Live CSS Diff</h2>
+      <pre id="diff-out">/* Select & tweak an element */</pre>
+      <div style="margin-top:10px;display:flex;gap:8px;">
+        <button id="btn-copy" class="btn">Copy Diff</button>
+        <button id="btn-reset" class="btn">Reset</button>
+      </div>
+    </aside>
+  </main>
+  <script>
+    const stage = document.getElementById('stage');
+    const selLabel = document.getElementById('sel-id');
+    const diffOut = document.getElementById('diff-out');
+    const iPad = document.getElementById('i-pad'), vPad = document.getElementById('v-pad');
+    const iRad = document.getElementById('i-rad'), vRad = document.getElementById('v-rad');
+    const iBg = document.getElementById('i-bg'), iFg = document.getElementById('i-fg'), iTxt = document.getElementById('i-txt');
+    const changes = {};
+    let current = document.getElementById('el-card');
+
+    function toHex(rgb) {
+      const m = /^rgb\((\d+),\s*(\d+),\s*(\d+)\)$/.exec(rgb || '');
+      if (!m) return '#161d2e';
+      return '#' + [m[1], m[2], m[3]].map(n => Number(n).toString(16).padStart(2, '0')).join('');
+    }
+    function select(el) {
+      if (current) current.classList.remove('selected');
+      current = el;
+      el.classList.add('selected');
+      selLabel.textContent = '#' + el.id;
+      const cs = getComputedStyle(el);
+      const pad = parseInt(cs.paddingTop, 10) || 0;
+      const rad = parseInt(cs.borderRadius, 10) || 0;
+      iPad.value = pad; vPad.textContent = pad + 'px';
+      iRad.value = rad; vRad.textContent = rad + 'px';
+      iBg.value = toHex(cs.backgroundColor);
+      iFg.value = toHex(cs.color);
+      iTxt.value = el.children.length === 0 ? el.textContent : '';
+      iTxt.disabled = el.children.length > 0;
+    }
+    function record(prop, val) {
+      const key = '#' + current.id;
+      changes[key] = changes[key] || {};
+      changes[key][prop] = val;
+      current.style[prop] = val;
+      diffOut.textContent = Object.entries(changes)
+        .map(([sel, props]) => `${sel} {\n` + Object.entries(props).map(([k, v]) => `  ${k.replace(/[A-Z]/g, c => '-' + c.toLowerCase())}: ${v};`).join('\n') + '\n}')
+        .join('\n\n') || '/* No edits yet */';
+    }
+    stage.addEventListener('click', (e) => {
+      const t = e.target.closest('.editable');
+      if (t) { e.stopPropagation(); select(t); }
+    });
+    iPad.oninput = () => { vPad.textContent = iPad.value + 'px'; record('padding', iPad.value + 'px'); };
+    iRad.oninput = () => { vRad.textContent = iRad.value + 'px'; record('borderRadius', iRad.value + 'px'); };
+    iBg.oninput = () => record('backgroundColor', iBg.value);
+    iFg.oninput = () => record('color', iFg.value);
+    iTxt.oninput = () => { if (current.children.length === 0) current.textContent = iTxt.value; };
+    document.querySelectorAll('.device-bar button').forEach(b => b.onclick = () => {
+      document.querySelectorAll('.device-bar button').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+      stage.style.maxWidth = b.dataset.w;
+    });
+    document.getElementById('btn-copy').onclick = () => navigator.clipboard?.writeText(diffOut.textContent);
+    document.getElementById('btn-reset').onclick = () => location.reload();
+    select(current);
+  </script>
+</body>
+</html>
