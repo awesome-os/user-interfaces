@@ -1,0 +1,27 @@
+import { env as publicEnv } from '$env/dynamic/public';
+
+// Canonical site origin (no trailing slash). Prefer the configured PUBLIC_APP_URL (also used by
+// the cron emails), fall back to the request origin, then to the production domain.
+// Production serves www; the apex and the legacy domains 308 here. Keep FALLBACK in sync with the
+// live host: a canonical/sitemap URL on a redirecting host is what makes strict crawlers report
+// robots.txt as unfetchable.
+function fallbackSite(): string {
+  return publicEnv.PUBLIC_FALLBACK_APP_URL || 'https://www.feega.app';
+}
+
+export function siteUrl(reqOrigin?: string): string {
+  return (publicEnv.PUBLIC_APP_URL || reqOrigin || fallbackSite()).replace(/\/$/, '');
+}
+
+// Indexable public pages. Everything under /app is excluded.
+export const MARKETING_PATHS = [
+  '/docs/credits',
+  '/docs/cli',
+  '/docs/mcp',
+  '/docs/api',
+  '/docs/agents'
+] as const;
+
+/** Static files that should appear in the sitemap but aren't marketing HTML pages. */
+export const STATIC_SITEMAP_PATHS = ['/llms.txt'] as const;
+

@@ -1,0 +1,69 @@
+name: CI — UI Component Catalog Hygiene
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  catalog-hygiene:
+    name: Validate Component Manifests & Zero-Bloat Policy
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+
+      - name: Validate components/*/awesome-component.json & forbidden bloat packages
+        run: |
+          node -e '
+            const fs = require("node:fs");
+            const path = require("node:path");
+            const forbidden = new Set([
+              "@microsoft/clarity",
+              "@sentry/sveltekit",
+              "@vercel/analytics",
+              "@vercel/sandbox",
+              "stripe",
+              "@supabase/ssr",
+              "@supabase/supabase-js",
+              "pg",
+              "@electric-sql/pglite",
+              "@types/pg"
+            ]);
+            const compDir = "components";
+            const dirs = fs.readdirSync(compDir, { withFileTypes: true }).filter(d => d.isDirectory()).map(d => d.name);
+            if (dirs.length === 0) throw new Error("No components found");
+            for (const name of dirs) {
+              const base = path.join(compDir, name);
+              const meta = JSON.parse(fs.readFileSync(path.join(base, "awesome-component.json"), "utf8"));
+              if (!meta.id || !meta.kind || !meta.upstreamLicense) {
+                throw new Error(`${name}: missing required fields in awesome-component.json`);
+              }
+              if (!fs.existsSync(path.join(base, "LICENSE"))) {
+                throw new Error(`${name}: missing upstream LICENSE`);
+              }
+              const pkgPath = path.join(base, "package.json");
+              if (fs.existsSync(pkgPath)) {
+                const pkg = JSON.parse(fs.readFileSync(pkgPath, "utf8"));
+                const all = { ...(pkg.dependencies || {}), ...(pkg.devDependencies || {}) };
+                for (const dep of Object.keys(all)) {
+                  if (forbidden.has(dep)) {
+                    throw new Error(`${name}: forbidden bloat package present: ${dep}`);
+                  }
+                }
+              }
+              console.log(`OK ${name} (${meta.id}, ${meta.upstreamLicense})`);
+            }
+          '

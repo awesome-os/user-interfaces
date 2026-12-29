@@ -1,0 +1,8 @@
+export enum TeamPlan {
+  Solo = 'solo',
+  FreeTeam = 'free_team',
+  Team = 'team',
+  NeedsPayment = 'needs_payment'
+}
+
+export type PlanView = { plan: TeamPlan; editors: number; pastDue: boolean };

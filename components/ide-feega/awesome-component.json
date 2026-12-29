@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "io.github.awesome-os.ui.ide-feega",
+  "name": "IDE Feega (Hardfork)",
+  "version": "0.3.0-hardfork.1",
+  "kind": "frontend-only",
+  "runtime": "sveltekit",
+  "upstream": "https://github.com/andreabuttarelli/feega",
+  "upstreamLicense": "Apache-2.0",
+  "storageAdapter": "StoragePort",
+  "strippedDirectories": [
+    ".agents", ".claude", ".claude-plugin", ".cursor-plugin", ".github",
+    "cli", "cloud", "desktop", "docs", "experiments", "inspect",
+    "landing", "mobile", "npx", "packages", "plugins", "relay",
+    "scripts", "site-extension", "skills", "supabase", "tests",
+    "vendor", "web-blog", "web-docs"
+  ],
+  "strippedPackages": [
+    "@microsoft/clarity",
+    "@sentry/sveltekit",
+    "@vercel/analytics",
+    "@vercel/sandbox",
+    "@supabase/ssr",
+    "@supabase/supabase-js",
+    "stripe",
+    "pg",
+    "@electric-sql/pglite",
+    "@types/pg",
+    "@vivari/core"
+  ]
+}
