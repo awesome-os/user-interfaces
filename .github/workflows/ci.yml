@@ -67,3 +67,6 @@ jobs:
               console.log(`OK ${name} (${meta.id}, ${meta.upstreamLicense})`);
             }
           '
+
+      - name: Run zero-Vite Web Component unit tests
+        run: node --test components/ide-feega/elements/*.test.mjs
