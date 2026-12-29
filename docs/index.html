@@ -17,7 +17,7 @@
   <header>
     <div>
       <h1>awesome-os / user-interfaces <span style="color:#38bdf8">// &lt;feega-studio&gt;</span></h1>
-      <div class="meta">Zero-Vite native CustomElements · <code>&lt;feega-canvas&gt;</code> · <code>&lt;feega-properties-panel&gt;</code> · <code>&lt;feega-diff-panel&gt;</code></div>
+      <div class="meta">Zero-Vite native CustomElements · Undo/Redo · StoragePort auto-save · CSS &amp; JSON export</div>
     </div>
     <span class="pill">0 Bundlers · 0 node_modules</span>
   </header>
@@ -25,8 +25,9 @@
   <feega-studio>
     <feega-canvas>
       <div id="el-card" data-feega-editable data-feega-source="src/Card.tsx:12" style="background:#161d2e;border:1px solid #243047;border-radius:12px;padding:20px;">
-        <div id="el-title" data-feega-editable data-feega-source="src/Card.tsx:13" style="font-size:22px;font-weight:700;color:#e6edf6;margin-bottom:8px;">Osmium Surface Card</div>
-        <p id="el-body" data-feega-editable data-feega-source="src/Card.tsx:14" style="font-size:14px;color:#8b9bb5;margin-bottom:14px;">Click any element to tweak spacing, radius, color, and text — powered by native &lt;feega-*&gt; Web Components with zero Vite or Svelte bundler.</p>
+        <div id="el-badge" data-feega-editable data-feega-source="src/Card.tsx:13" style="display:inline-block;background:#0b0e14;color:#38bdf8;border:1px solid #243047;border-radius:999px;padding:4px 10px;font-size:11px;font-weight:700;margin-bottom:10px;">cap-desktop · native elements</div>
+        <div id="el-title" data-feega-editable data-feega-source="src/Card.tsx:14" style="font-size:22px;font-weight:700;color:#e6edf6;margin-bottom:8px;">Osmium Surface Card</div>
+        <p id="el-body" data-feega-editable data-feega-source="src/Card.tsx:15" style="font-size:14px;color:#8b9bb5;margin-bottom:14px;">Click any element to tweak padding, radius, font size, opacity, colors, or text. Changes auto-save via StoragePort with Undo/Redo (Ctrl+Z / Ctrl+Shift+Z) and JSON snapshot export.</p>
         <button id="el-cta" data-feega-editable data-feega-source="src/Card.tsx:18" style="background:#38bdf8;color:#0b0e14;border:none;border-radius:8px;padding:8px 16px;font-weight:700;cursor:pointer;">Launch Capability</button>
       </div>
     </feega-canvas>
