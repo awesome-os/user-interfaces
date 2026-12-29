@@ -1,0 +1,17 @@
+{
+  "name": "Feega Studio — Awesome-OS UI Catalog",
+  "short_name": "Feega Studio",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b0e14",
+  "theme_color": "#38bdf8",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

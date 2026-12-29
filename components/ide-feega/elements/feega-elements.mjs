@@ -132,6 +132,11 @@ const BASE_CSS = `
     color: var(--osm-ok);
     min-height: 14px;
   }
+  .feega-status.error { color: #f87171; }
+  feega-diff-panel.drag-over .feega-diff-pre {
+    border-color: var(--osm-accent);
+    background: #0d1626;
+  }
 `;
 
 function injectBaseStyles() {
@@ -279,15 +284,22 @@ class FeegaDiffPanel extends HTMLElement {
         <button type="button" class="feega-btn" data-undo disabled title="Ctrl+Z">Undo</button>
         <button type="button" class="feega-btn" data-redo disabled title="Ctrl+Shift+Z">Redo</button>
         <button type="button" class="feega-btn" data-copy>Copy CSS</button>
+        <button type="button" class="feega-btn" data-import title="Import JSON snapshot (or drag &amp; drop onto diff)">Import JSON</button>
         <button type="button" class="feega-btn" data-export>Export JSON</button>
         <button type="button" class="feega-btn" data-reset>Reset</button>
       </div>
+      <input type="file" accept="application/json,.json" data-file hidden />
     `;
     this._count = this.querySelector('[data-count]');
     this._status = this.querySelector('[data-status]');
     this._pre = this.querySelector('[data-pre]');
     this._btnUndo = this.querySelector('[data-undo]');
     this._btnRedo = this.querySelector('[data-redo]');
+    this._file = this.querySelector('[data-file]');
+
+    const emitImportText = (text) => {
+      this.dispatchEvent(new CustomEvent('feega:import', { bubbles: true, detail: { json: text } }));
+    };
 
     this._btnUndo.addEventListener('click', () => {
       this.dispatchEvent(new CustomEvent('feega:undo', { bubbles: true }));
@@ -300,8 +312,29 @@ class FeegaDiffPanel extends HTMLElement {
         await navigator.clipboard?.writeText(this._pre.textContent || '');
         this.setStatus('Copied CSS');
       } catch {
-        this.setStatus('Copy failed');
+        this.setStatus('Copy failed', true);
       }
+    });
+    this.querySelector('[data-import]').addEventListener('click', () => {
+      this._file.value = '';
+      this._file.click();
+    });
+    this._file.addEventListener('change', async () => {
+      const file = this._file.files?.[0];
+      if (!file) return;
+      emitImportText(await file.text());
+    });
+    this.addEventListener('dragover', (ev) => {
+      ev.preventDefault();
+      this.classList.add('drag-over');
+    });
+    this.addEventListener('dragleave', () => this.classList.remove('drag-over'));
+    this.addEventListener('drop', async (ev) => {
+      ev.preventDefault();
+      this.classList.remove('drag-over');
+      const file = ev.dataTransfer?.files?.[0];
+      if (!file) return;
+      emitImportText(await file.text());
     });
     this.querySelector('[data-export]').addEventListener('click', () => {
       this.dispatchEvent(new CustomEvent('feega:export', { bubbles: true }));
@@ -311,13 +344,15 @@ class FeegaDiffPanel extends HTMLElement {
     });
   }
 
-  setStatus(text) {
+  setStatus(text, isError = false) {
     this._status.textContent = text;
+    this._status.classList.toggle('error', isError);
     if (this._statusTimer) clearTimeout(this._statusTimer);
     if (text) {
       this._statusTimer = setTimeout(() => {
         this._status.textContent = '';
-      }, 2200);
+        this._status.classList.remove('error');
+      }, 2600);
     }
   }
 
@@ -421,6 +456,31 @@ class FeegaStudio extends HTMLElement {
     });
     this.addEventListener('feega:undo', () => applyOp(this.store.undo()));
     this.addEventListener('feega:redo', () => applyOp(this.store.redo()));
+    this.addEventListener('feega:import', (ev) => {
+      const diff = this.querySelector('feega-diff-panel');
+      try {
+        const count = this.store.importSnapshot(ev.detail?.json ?? '');
+        for (const [el, origStyle] of this._baselineStyles.entries()) {
+          el.setAttribute('style', origStyle);
+        }
+        const data = this.store.toJSON();
+        for (const [selector, entry] of Object.entries(data)) {
+          const target = this.querySelector(selector);
+          if (!target) continue;
+          for (const [prop, val] of Object.entries(entry.props)) {
+            target.style[prop] = val;
+          }
+        }
+        const props = this.querySelector('feega-properties-panel');
+        const canvas = this.querySelector('feega-canvas');
+        if (props && canvas?._selected) props.inspect(canvas._selected);
+        syncDiff();
+        void persist();
+        if (diff) diff.setStatus(`Imported ${count} edit${count === 1 ? '' : 's'}`);
+      } catch {
+        if (diff) diff.setStatus('Invalid JSON snapshot', true);
+      }
+    });
     this.addEventListener('feega:export', () => {
       const blob = new Blob([this.store.exportSnapshot()], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
